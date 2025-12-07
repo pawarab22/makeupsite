@@ -84,7 +84,7 @@ export default function MediaModal({ item, isOpen, onClose }: MediaModalProps) {
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 p-2 sm:p-2.5 bg-white/90 hover:bg-white rounded-full shadow-lg transition-all duration-200 hover:scale-110 border border-rose-200/50"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 p-2.5 sm:p-2.5 bg-white/90 hover:bg-white rounded-full shadow-lg transition-all duration-200 hover:scale-110 border border-rose-200/50 min-w-[44px] min-h-[44px] flex items-center justify-center"
           aria-label="Close modal"
         >
           <X className="w-5 h-5 sm:w-6 sm:h-6 text-deep-plum" />
@@ -112,7 +112,7 @@ export default function MediaModal({ item, isOpen, onClose }: MediaModalProps) {
                 className="w-full h-auto max-h-[45vh] sm:max-h-[50vh] md:max-h-[55vh] object-contain rounded-xl"
                 playsInline
                 preload="auto"
-                onError={(e) => {
+                onError={() => {
                   console.error('Error loading video in modal:', item.title);
                 }}
               >

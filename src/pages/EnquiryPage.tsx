@@ -185,7 +185,7 @@ export default function EnquiryPage() {
                       key={location}
                       type="button"
                       onClick={() => setFormData({ ...formData, location })}
-                      className="px-3 py-1.5 text-xs bg-soft-blush hover:bg-pink-100 text-deep-plum rounded-full font-semibold border border-rose-200/50 transition-colors"
+                      className="px-3 py-2 text-xs bg-soft-blush hover:bg-pink-100 text-deep-plum rounded-full font-semibold border border-rose-200/50 transition-colors min-h-[36px]"
                     >
                       {location}
                     </button>

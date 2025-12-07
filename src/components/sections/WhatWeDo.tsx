@@ -1,5 +1,5 @@
 import Card from '../ui/Card';
-import { Sparkles, PartyPopper, Camera, Heart, Users, Baby } from 'lucide-react';
+import { Sparkles, PartyPopper, Heart, Users, Baby } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 

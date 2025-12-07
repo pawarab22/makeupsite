@@ -11,7 +11,6 @@ import { Play } from 'lucide-react';
 const isDev = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
 // No static fallback - featured looks will only show admin-uploaded content
-const staticFeaturedLooks: PortfolioItem[] = [];
 
 export default function FeaturedLooks() {
   const [featuredItems, setFeaturedItems] = useState<PortfolioItem[]>([]);
@@ -123,10 +122,10 @@ export default function FeaturedLooks() {
                           muted
                           loop
                           playsInline
-                          onLoadedMetadata={(e) => {
+                          onLoadedMetadata={() => {
                             // Video loaded successfully
                           }}
-                          onError={(e) => {
+                          onError={() => {
                             if (isDev) {
                               console.error('Error loading video:', look.title, look.mediaUrl);
                             }

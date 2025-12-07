@@ -10,7 +10,6 @@ import { Play } from 'lucide-react';
 const isDev = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
 // No static fallback - portfolio will only show admin-uploaded content
-const staticPortfolioItems: PortfolioItem[] = [];
 
 const categories = ['All', 'Bridal', 'Sider', 'Engagement', 'Baby Shower', 'Party', 'Pre-Wedding', 'Photoshoot'];
 
@@ -99,7 +98,7 @@ export default function PortfolioPage() {
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`px-4 sm:px-6 py-2 rounded-full text-sm sm:text-base font-semibold transition-all duration-300 transform hover:scale-105 ${
+              className={`px-4 sm:px-6 py-2.5 sm:py-2 rounded-full text-sm sm:text-base font-semibold transition-all duration-300 transform hover:scale-105 min-h-[40px] sm:min-h-[36px] ${
                 selectedCategory === category
                   ? 'bg-gradient-to-r from-rose-accent to-rose-pink text-white shadow-lg shadow-rose-accent/40'
                   : 'bg-white text-deep-plum hover:bg-soft-blush shadow-md'
@@ -146,10 +145,10 @@ export default function PortfolioPage() {
                       playsInline
                       muted
                       loop
-                      onLoadedMetadata={(e) => {
+                      onLoadedMetadata={() => {
                         // Video loaded successfully
                       }}
-                      onError={(e) => {
+                      onError={() => {
                         if (isDev) {
                           console.error('Error loading video:', item.title, item.mediaUrl);
                         }

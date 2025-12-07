@@ -4,11 +4,11 @@ import Card from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import Textarea from '../components/ui/Textarea';
-import { getEnquiries, updateEnquiryStatus, getPortfolioItems, addEnquiryReply, addFeedbackReply, updateFeedbackReply, deleteFeedbackReply, updateEnquiryReply, deleteEnquiryReply } from '../lib/localDb';
+import { getEnquiries, updateEnquiryStatus, getPortfolioItems, addEnquiryReply, addFeedbackReply, updateEnquiryReply, deleteEnquiryReply, updateFeedbackReply, deleteFeedbackReply } from '../lib/localDb';
 import { getFeedbacks } from '../lib/localDb';
 import { Enquiry } from '../types/enquiry';
 import { Feedback } from '../types/feedback';
-import { Star, Image, MessageSquare, ChevronDown, ChevronUp, Trash2, Edit2 } from 'lucide-react';
+import { Star, Image, MessageSquare, ChevronUp, Trash2, Edit2 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
@@ -76,9 +76,46 @@ export default function AdminDashboardPage() {
       alert('Please enter a reply');
       return;
     }
-    addFeedbackReply(id, reply);
+    const feedback = feedbacks.find(f => f.id === id);
+    if (feedback?.adminReply) {
+      updateFeedbackReply(id, reply);
+    } else {
+      addFeedbackReply(id, reply);
+    }
     setFeedbackReplies({ ...feedbackReplies, [id]: '' });
     loadData();
+  };
+
+  const handleEnquiryReplyUpdate = (id: string) => {
+    const reply = enquiryReplies[id]?.trim();
+    if (!reply) {
+      alert('Please enter a reply');
+      return;
+    }
+    const enquiry = enquiries.find(e => e.id === id);
+    if (enquiry?.adminReply) {
+      updateEnquiryReply(id, reply);
+    } else {
+      addEnquiryReply(id, reply);
+    }
+    setEnquiryReplies({ ...enquiryReplies, [id]: '' });
+    loadData();
+  };
+
+  const handleDeleteEnquiryReply = (id: string) => {
+    if (confirm('Are you sure you want to delete this reply?')) {
+      deleteEnquiryReply(id);
+      setEnquiryReplies({ ...enquiryReplies, [id]: '' });
+      loadData();
+    }
+  };
+
+  const handleDeleteFeedbackReply = (id: string) => {
+    if (confirm('Are you sure you want to delete this reply?')) {
+      deleteFeedbackReply(id);
+      setFeedbackReplies({ ...feedbackReplies, [id]: '' });
+      loadData();
+    }
   };
   
   const totalEnquiries = enquiries.length;
@@ -164,38 +201,38 @@ export default function AdminDashboardPage() {
                   <table className="w-full min-w-[800px]">
                     <thead className="bg-soft-blush">
                       <tr>
-                        <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum">Name</th>
-                        <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum">Occasion</th>
-                        <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum">Event Date</th>
-                        <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum">Phone</th>
-                        <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum">Location</th>
-                        <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum">Status</th>
-                        <th className="px-3 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum">Action</th>
+                        <th className="px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum whitespace-nowrap">Name</th>
+                        <th className="px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum whitespace-nowrap">Occasion</th>
+                        <th className="px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum whitespace-nowrap">Event Date</th>
+                        <th className="px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum whitespace-nowrap">Phone</th>
+                        <th className="px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum whitespace-nowrap">Location</th>
+                        <th className="px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum whitespace-nowrap">Status</th>
+                        <th className="px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-semibold text-deep-plum whitespace-nowrap">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
                       {enquiries.map((enquiry) => (
                         <>
                           <tr key={enquiry.id} className="hover:bg-gray-50">
-                            <td className="px-3 sm:px-4 py-3 text-xs sm:text-sm text-gray-900 font-semibold">{enquiry.name}</td>
-                            <td className="px-3 sm:px-4 py-3 text-xs sm:text-sm text-gray-600">{enquiry.occasionType}</td>
-                            <td className="px-3 sm:px-4 py-3 text-xs sm:text-sm text-gray-600">
+                            <td className="px-2 sm:px-4 py-3 text-xs sm:text-sm text-gray-900 font-semibold whitespace-nowrap">{enquiry.name}</td>
+                            <td className="px-2 sm:px-4 py-3 text-xs sm:text-sm text-gray-600 whitespace-nowrap">{enquiry.occasionType}</td>
+                            <td className="px-2 sm:px-4 py-3 text-xs sm:text-sm text-gray-600 whitespace-nowrap">
                               {new Date(enquiry.eventDate).toLocaleDateString()}
                             </td>
-                            <td className="px-3 sm:px-4 py-3 text-xs sm:text-sm text-gray-600 break-all">{enquiry.phone}</td>
-                            <td className="px-3 sm:px-4 py-3 text-xs sm:text-sm text-gray-600">{enquiry.location}</td>
-                            <td className="px-3 sm:px-4 py-3">
+                            <td className="px-2 sm:px-4 py-3 text-xs sm:text-sm text-gray-600 break-all">{enquiry.phone}</td>
+                            <td className="px-2 sm:px-4 py-3 text-xs sm:text-sm text-gray-600 whitespace-nowrap">{enquiry.location}</td>
+                            <td className="px-2 sm:px-4 py-3">
                               <Badge variant={enquiry.status === 'PENDING' ? 'warning' : 'success'}>
                                 {enquiry.status}
                               </Badge>
                             </td>
-                            <td className="px-3 sm:px-4 py-3">
-                              <div className="flex flex-col sm:flex-row gap-2">
+                            <td className="px-2 sm:px-4 py-3">
+                              <div className="flex flex-col gap-2 min-w-[140px]">
                                 <Button
                                   size="sm"
                                   variant="outline"
                                   onClick={() => handleToggleStatus(enquiry.id, enquiry.status)}
-                                  className="text-xs sm:text-sm whitespace-nowrap"
+                                  className="text-xs sm:text-sm whitespace-nowrap w-full sm:w-auto min-h-[36px] sm:min-h-[32px]"
                                 >
                                   {enquiry.status === 'PENDING' ? 'Mark Contacted' : 'Mark Pending'}
                                 </Button>
@@ -203,7 +240,7 @@ export default function AdminDashboardPage() {
                                   size="sm"
                                   variant="secondary"
                                   onClick={() => toggleEnquiryExpanded(enquiry.id)}
-                                  className="text-xs sm:text-sm whitespace-nowrap"
+                                  className="text-xs sm:text-sm whitespace-nowrap w-full sm:w-auto min-h-[36px] sm:min-h-[32px]"
                                 >
                                   {expandedEnquiries.has(enquiry.id) ? (
                                     <>
@@ -222,7 +259,7 @@ export default function AdminDashboardPage() {
                           </tr>
                           {expandedEnquiries.has(enquiry.id) && (
                             <tr>
-                              <td colSpan={7} className="px-3 sm:px-4 py-4 bg-gray-50">
+                              <td colSpan={7} className="px-2 sm:px-4 py-4 bg-gray-50">
                                 <Card className="bg-white">
                                   <div className="space-y-4">
                                     <div>
@@ -254,17 +291,19 @@ export default function AdminDashboardPage() {
                                             </span>
                                             <button
                                               onClick={() => toggleEnquiryExpanded(enquiry.id)}
-                                              className="text-rose-accent hover:text-rose-600 transition-colors p-1"
+                                              className="text-rose-accent hover:text-rose-600 transition-colors p-2 min-w-[36px] min-h-[36px] flex items-center justify-center"
                                               title="Edit reply"
+                                              aria-label="Edit reply"
                                             >
-                                              <Edit2 size={14} />
+                                              <Edit2 size={16} />
                                             </button>
                                             <button
                                               onClick={() => handleDeleteEnquiryReply(enquiry.id)}
-                                              className="text-red-500 hover:text-red-700 transition-colors p-1"
+                                              className="text-red-500 hover:text-red-700 transition-colors p-2 min-w-[36px] min-h-[36px] flex items-center justify-center"
                                               title="Delete reply"
+                                              aria-label="Delete reply"
                                             >
-                                              <Trash2 size={14} />
+                                              <Trash2 size={16} />
                                             </button>
                                           </div>
                                         </div>
@@ -279,10 +318,11 @@ export default function AdminDashboardPage() {
                                         onChange={(e) => setEnquiryReplies({ ...enquiryReplies, [enquiry.id]: e.target.value })}
                                         placeholder="Type your reply or comment here..."
                                       />
-                                      <div className="flex gap-2 mt-2">
+                                      <div className="flex flex-col sm:flex-row gap-2 mt-2">
                                         <Button
                                           size="sm"
                                           onClick={() => handleEnquiryReplyUpdate(enquiry.id)}
+                                          className="w-full sm:w-auto min-h-[36px] sm:min-h-[32px]"
                                         >
                                           {enquiry.adminReply ? 'Update Reply' : 'Send Reply'}
                                         </Button>
@@ -291,7 +331,7 @@ export default function AdminDashboardPage() {
                                             size="sm"
                                             variant="outline"
                                             onClick={() => handleDeleteEnquiryReply(enquiry.id)}
-                                            className="text-red-600 border-red-300 hover:bg-red-50"
+                                            className="text-red-600 border-red-300 hover:bg-red-50 w-full sm:w-auto min-h-[36px] sm:min-h-[32px]"
                                           >
                                             <Trash2 size={14} className="mr-1" />
                                             Delete
@@ -358,17 +398,19 @@ export default function AdminDashboardPage() {
                           </span>
                           <button
                             onClick={() => toggleFeedbackExpanded(feedback.id)}
-                            className="text-rose-accent hover:text-rose-600 transition-colors p-1"
+                            className="text-rose-accent hover:text-rose-600 transition-colors p-2 min-w-[36px] min-h-[36px] flex items-center justify-center"
                             title="Edit reply"
+                            aria-label="Edit reply"
                           >
-                            <Edit2 size={14} />
+                            <Edit2 size={16} />
                           </button>
                           <button
                             onClick={() => handleDeleteFeedbackReply(feedback.id)}
-                            className="text-red-500 hover:text-red-700 transition-colors p-1"
+                            className="text-red-500 hover:text-red-700 transition-colors p-2 min-w-[36px] min-h-[36px] flex items-center justify-center"
                             title="Delete reply"
+                            aria-label="Delete reply"
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={16} />
                           </button>
                         </div>
                       </div>
@@ -404,11 +446,11 @@ export default function AdminDashboardPage() {
                           placeholder="Type your reply here..."
                           className="text-sm"
                         />
-                        <div className="flex gap-2">
+                        <div className="flex flex-col sm:flex-row gap-2">
                           <Button
                             size="sm"
                             onClick={() => handleFeedbackReply(feedback.id)}
-                            className="flex-1 text-xs sm:text-sm"
+                            className="flex-1 text-xs sm:text-sm min-h-[36px] sm:min-h-[32px]"
                           >
                             {feedback.adminReply ? 'Update Reply' : 'Send Reply'}
                           </Button>
@@ -417,7 +459,7 @@ export default function AdminDashboardPage() {
                               size="sm"
                               variant="outline"
                               onClick={() => handleDeleteFeedbackReply(feedback.id)}
-                              className="text-red-600 border-red-300 hover:bg-red-50 text-xs sm:text-sm"
+                              className="text-red-600 border-red-300 hover:bg-red-50 text-xs sm:text-sm min-h-[36px] sm:min-h-[32px]"
                             >
                               <Trash2 size={14} />
                             </Button>
@@ -426,7 +468,7 @@ export default function AdminDashboardPage() {
                             size="sm"
                             variant="outline"
                             onClick={() => toggleFeedbackExpanded(feedback.id)}
-                            className="text-xs sm:text-sm"
+                            className="text-xs sm:text-sm min-h-[36px] sm:min-h-[32px]"
                           >
                             Cancel
                           </Button>
